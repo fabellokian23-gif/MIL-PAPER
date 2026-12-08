@@ -1322,18 +1322,21 @@ No rush and no pressure i just wanted to share this with you.
   }
 
   /* --- MAIN MESSAGE HEARTS --- */
-  function burstBlueHearts() {
+    function burstBlueHearts() {
     document.getElementById('letter-note').textContent = '💙';
     playPopSound(1.2);
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight * 0.45;
-    for (let i = 0; i < 1000; i++) {
+    const totalHearts = 1000;
+
+    for (let i = 0; i < totalHearts; i++) {
       setTimeout(() => {
-        spawnGravityBlueHeart(cx + (Math.random() * 90 - 45), cy + (Math.random() * 50 - 25), (Math.random() - 0.5) * 6, -(Math.random() * 5 + 2));
+        const randX = Math.random() * window.innerWidth;
+        const randY = Math.random() * (window.innerHeight * 0.75) + (window.innerHeight * 0.08);
+        const vx = (Math.random() - 0.5) * 9;
+        const vy = -(Math.random() * 6 + 2);
+        spawnGravityBlueHeart(randX, randY, vx, vy);
         playTouchChime(1.05);
-      }, i * 10);
+      }, i * 15);
     }
-  }
 </script>
 </body>
 </html>
