@@ -51,6 +51,12 @@
     justify-content: center;
   }
 
+  body.snake-swipe-lock,
+  body.snake-swipe-lock #surprise-app {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
   .hidden {
     display: none !important;
   }
@@ -607,7 +613,6 @@ No rush and no pressure—just wanted to share this with you.
         return;
       }
 
-      // Fallback squeak/boing if chime.mp3 isn't present yet
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -675,7 +680,7 @@ No rush and no pressure—just wanted to share this with you.
     }
   }
 
-  /* --- PIXEL BOTANICAL FLOWER RENDERER (INSPIRED BY UPLOADED IMAGE) --- */
+  /* --- PIXEL BOTANICAL FLOWER RENDERER --- */
   const pfCanvas = document.getElementById('pixel-flower-canvas');
   const pfCtx = pfCanvas.getContext('2d');
   let bloomLevel = 0.45;
@@ -894,14 +899,19 @@ No rush and no pressure—just wanted to share this with you.
   }
   fxLoop();
 
-  /* --- FULL-SCREEN TOUCH / SWIPE / HOLD --- */
+  /* --- SNAPPY FULL-SCREEN TOUCH / SWIPE / HOLD --- */
   let swipeAnchorX = null;
   let swipeAnchorY = null;
-  let lastSteerAt = 0;
+
+  function extractPoint(e) {
+    if (e.touches && e.touches.length > 0) return e.touches[0];
+    if (e.changedTouches && e.changedTouches.length > 0) return e.changedTouches[0];
+    return e;
+  }
 
   function onDown(e) {
-    const pt = e.touches ? e.touches[0] : e;
-    if (!pt) return;
+    const pt = extractPoint(e);
+    if (!pt || typeof pt.clientX !== 'number') return;
     swipeAnchorX = pt.clientX;
     swipeAnchorY = pt.clientY;
 
@@ -914,29 +924,37 @@ No rush and no pressure—just wanted to share this with you.
   }
 
   function onMove(e) {
-    const pt = e.touches ? e.touches[0] : e;
-    if (!pt) return;
+    const pt = extractPoint(e);
+    if (!pt || typeof pt.clientX !== 'number') return;
 
-    if (activeScreen === 'screen-2' && swipeAnchorX !== null && swipeAnchorY !== null) {
-      const dx = pt.clientX - swipeAnchorX;
-      const dy = pt.clientY - swipeAnchorY;
-      const dist = Math.hypot(dx, dy);
-      const nowMs = performance.now();
-
-      if (dist >= 16 && nowMs - lastSteerAt > 45) {
-        if (Math.abs(dx) > Math.abs(dy)) {
-          steerSnake(dx > 0 ? 1 : -1, 0);
-        } else {
-          steerSnake(0, dy > 0 ? 1 : -1);
-        }
+    if (activeScreen === 'screen-2') {
+      if (e.cancelable) e.preventDefault();
+      if (swipeAnchorX === null || swipeAnchorY === null) {
         swipeAnchorX = pt.clientX;
         swipeAnchorY = pt.clientY;
-        lastSteerAt = nowMs;
+      } else {
+        const dx = pt.clientX - swipeAnchorX;
+        const dy = pt.clientY - swipeAnchorY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (Math.max(absX, absY) >= 12) {
+          if (absX > absY) {
+            steerSnake(dx > 0 ? 1 : -1, 0);
+          } else {
+            steerSnake(0, dy > 0 ? 1 : -1);
+          }
+          swipeAnchorX = pt.clientX;
+          swipeAnchorY = pt.clientY;
+        }
       }
     }
 
     if (!surpriseOn) return;
-    const dragging = (e.touches && e.touches.length > 0) || (e.buttons && e.buttons > 0) || (e.pointerType === 'touch' && e.pressure > 0);
+    const dragging =
+      (e.touches && e.touches.length > 0) ||
+      (typeof e.buttons === 'number' && e.buttons > 0) ||
+      (e.pointerType === 'touch' && typeof e.pressure === 'number' && e.pressure > 0);
     if (!dragging) return;
 
     const now = performance.now();
@@ -954,11 +972,11 @@ No rush and no pressure—just wanted to share this with you.
   }
 
   document.addEventListener('pointerdown', onDown, { passive: true });
-  document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointermove', onMove, { passive: false });
   document.addEventListener('pointerup', onUp, { passive: true });
   document.addEventListener('pointercancel', onUp, { passive: true });
   document.addEventListener('touchstart', onDown, { passive: true });
-  document.addEventListener('touchmove', onMove, { passive: true });
+  document.addEventListener('touchmove', onMove, { passive: false });
   document.addEventListener('touchend', onUp, { passive: true });
   document.addEventListener('touchcancel', onUp, { passive: true });
 
@@ -1008,6 +1026,10 @@ No rush and no pressure—just wanted to share this with you.
 
   function goScreen(id) {
     activeScreen = id;
+    document.body.classList.toggle('snake-swipe-lock', id === 'screen-2');
+    swipeAnchorX = null;
+    swipeAnchorY = null;
+
     triggerFunnyTransition(id, id === 'screen-4' ? 'anim-spin-nothing' : null);
 
     if (id === 'screen-2') {
@@ -1026,14 +1048,16 @@ No rush and no pressure—just wanted to share this with you.
   let pPopped = false;
 
   function pBegin(e) {
-    const pt = e.touches ? e.touches[0] : e;
+    const pt = extractPoint(e);
+    if (!pt || typeof pt.clientY !== 'number') return;
     pStartY = pt.clientY;
     playTouchChime(0.95);
   }
 
   function pMove(e) {
     if (pStartY === null || pPopped) return;
-    const pt = e.touches ? e.touches[0] : e;
+    const pt = extractPoint(e);
+    if (!pt || typeof pt.clientY !== 'number') return;
     pDist = Math.max(0, Math.min(90, pt.clientY - pStartY));
     pullTab.style.transform = `translateY(${Math.round(pDist)}px)`;
     bloomLevel = 0.45 + (pDist / 90) * 0.85;
@@ -1085,7 +1109,7 @@ No rush and no pressure—just wanted to share this with you.
     if (dx === lastPlanned.x && dy === lastPlanned.y) return;
     if (dx !== 0 && lastPlanned.x === -dx) return;
     if (dy !== 0 && lastPlanned.y === -dy) return;
-    if (turnQueue.length < 2) {
+    if (turnQueue.length < 3) {
       turnQueue.push({ x: dx, y: dy });
     }
   }
@@ -1138,6 +1162,7 @@ No rush and no pressure—just wanted to share this with you.
         if (pts >= winPts) {
           clearInterval(snakeLoop);
           snakeLoop = null;
+          document.body.classList.remove('snake-swipe-lock');
           document.getElementById('game-status').textContent = 'CLEARED!';
           const rect = snakeCanvas.getBoundingClientRect();
           spawnLotsOfConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 170);
