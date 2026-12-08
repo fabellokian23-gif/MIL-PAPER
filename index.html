@@ -1071,16 +1071,21 @@ No rush and no pressure i just wanted to share this with you.
       (e.touches && e.touches.length > 0) ||
       (typeof e.buttons === 'number' && e.buttons > 0) ||
       (e.pointerType === 'touch' && typeof e.pressure === 'number' && e.pressure > 0);
-    if (!dragging) return;
+        if (!dragging) return;
 
     const now = performance.now();
     if (now - lastTrailMs > 65) {
       lastTrailMs = now;
-      spawnGravityBlueHeart(pt.clientX, pt.clientY, (Math.random() - 0.5) * 1.5, -1.2);
+      const angle = Math.random() * Math.PI * 2;
+      const launchSpeed = Math.random() * 1.8 + 0.9; // small diameter burst
+      const lx = pt.clientX + Math.cos(angle) * 6;
+      const ly = pt.clientY + Math.sin(angle) * 6;
+      const vx = Math.cos(angle) * launchSpeed;
+      const vy = Math.sin(angle) * launchSpeed - 2.2; // pops up slightly before falling
+      spawnGravityBlueHeart(lx, ly, vx, vy);
       playTouchChime(0.95);
     }
   }
-
   function onUp() {
     swipeAnchorX = null;
     swipeAnchorY = null;
@@ -1335,7 +1340,7 @@ No rush and no pressure i just wanted to share this with you.
         const vy = -(Math.random() * 6 + 2);
         spawnGravityBlueHeart(randX, randY, vx, vy);
         playTouchChime(1.05);
-      }, i * 15);
+      }, i * 10);
     }
     }
 </script>
