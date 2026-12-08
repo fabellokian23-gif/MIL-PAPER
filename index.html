@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Project_Review_Draft_v2.docx - Document Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --doc-bg: #f3f4f6;
+    --doc-bar: #2b579a;
+    --doc-paper: #ffffff;
+    --doc-text: #1f2937;
+
+    --px-pink: #ff77c8;
+    --px-blue: #64c5ff;
+    --px-white: #f8fafc;
+    --px-gold: #ffe08a;
+    --px-dark: #090c18;
+    --px-panel: rgba(15, 22, 48, 0.92);
+    --px-rainbow: linear-gradient(90deg, #ff77c8 0%, #ffe08a 33%, #64c5ff 67%, #b8f2e6 100%);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'VT323', monospace;
+    background-color: var(--doc-bg);
+    color: var(--doc-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.75s ease;
+  }
+
+  body.surprise-mode {
+    background:
+      radial-gradient(circle at 18% 15%, rgba(255, 119, 200, 0.28), transparent 46%),
+      radial-gradient(circle at 82% 20%, rgba(100, 197, 255, 0.30), transparent 48%),
+      linear-gradient(170deg, #161c3a 0%, #0c1329 58%, #070914 100%);
+    color: var(--px-white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* =========================================
+     1. FAKE WORD DOCUMENT VIEWER
+     ========================================= */
+  #decoy-doc {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    font-family: "Calibri", "Segoe UI", sans-serif;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  #decoy-doc.vanish {
+    opacity: 0;
+    transform: scale(0.92);
+    pointer-events: none;
+    position: fixed;
+    width: 100%;
+  }
+
+  .word-header {
+    background: var(--doc-bar);
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .word-title { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .word-badge { background: white; color: var(--doc-bar); font-weight: 800; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+  .word-toolbar { background: #e5e7eb; padding: 8px 16px; font-size: 0.78rem; color: #4b5563; border-bottom: 1px solid #d1d5db; display: flex; gap: 16px; }
+  .word-canvas { flex: 1; padding: 20px 14px; display: flex; justify-content: center; }
+  .word-paper { background: var(--doc-paper); width: 100%; max-width: 650px; padding: 36px 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; line-height: 1.65; }
+  .word-paper h3 { color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 16px; font-size: 1.15rem; }
+  .word-paper p { margin-bottom: 14px; font-size: 0.95rem; color: #374151; }
+  .doc-highlight { background: #fef08a; padding: 2px 4px; }
+  .doc-action-box { margin-top: 28px; padding: 18px; background: #f8fafc; border: 1px dashed #94a3b8; text-align: center; }
+  .doc-btn { background: var(--doc-bar); color: white; border: none; padding: 10px 22px; font-size: 0.92rem; font-weight: 500; cursor: pointer; margin-top: 10px; }
+
+  /* =========================================
+     2. PIXELATED SURPRISE EXPERIENCE
+     ========================================= */
+  #surprise-app {
+    display: none;
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    image-rendering: pixelated;
+  }
+
+  #surprise-app.active {
+    display: flex;
+  }
+
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 95;
+    image-rendering: pixelated;
+  }
+
+  .pixel-top-strip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: var(--px-rainbow);
+    z-index: 80;
+  }
+
+  .screen {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 420px;
+    padding: 26px 16px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* FUNNY SCREEN TRANSITIONS */
+  .anim-spin-nothing {
+    animation: spinNothingIn 0.65s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+  }
+  @keyframes spinNothingIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.02) rotate(-720deg) skewX(25deg);
+      filter: blur(8px);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.12) rotate(12deg) skewX(-6deg);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg) skewX(0deg);
+    }
+  }
+
+  .anim-wobble-zoom {
+    animation: wobbleZoomIn 0.6s ease forwards;
+  }
+  @keyframes wobbleZoomIn {
+    0%   { opacity: 0; transform: scale(0.15) rotate(18deg); }
+    35%  { opacity: 1; transform: scale(1.16) rotate(-14deg); }
+    60%  { transform: scale(0.92) rotate(10deg); }
+    82%  { transform: scale(1.05) rotate(-5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .anim-flip-drop {
+    animation: flipDropIn 0.62s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+  }
+  @keyframes flipDropIn {
+    0%   { opacity: 0; transform: translateY(-120px) rotate(140deg) scale(0.4); }
+    65%  { opacity: 1; transform: translateY(14px) rotate(-10deg) scale(1.06); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  }
+
+  .anim-elastic-stretch {
+    animation: elasticStretchIn 0.6s cubic-bezier(0.2, 1.45, 0.35, 1) forwards;
+  }
+  @keyframes elasticStretchIn {
+    0%   { opacity: 0; transform: scaleX(0.08) scaleY(2.2) rotate(-45deg); }
+    55%  { opacity: 1; transform: scaleX(1.22) scaleY(0.78) rotate(8deg); }
+    80%  { transform: scaleX(0.95) scaleY(1.06) rotate(-3deg); }
+    100% { opacity: 1; transform: scaleX(1) scaleY(1) rotate(0deg); }
+  }
+
+  .flower-pop-anim {
+    animation: flowerPopBounce 0.55s cubic-bezier(0.2, 1.5, 0.35, 1) forwards;
+  }
+  @keyframes flowerPopBounce {
+    0%   { transform: scale(0.5) rotate(-15deg); }
+    55%  { transform: scale(1.36) rotate(12deg); }
+    80%  { transform: scale(0.95) rotate(-6deg); }
+    100% { transform: scale(1.15) rotate(0deg); }
+  }
+
+  .px-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    background: var(--px-rainbow);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .px-sub {
+    font-size: 1.3rem;
+    line-height: 1.35;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+  }
+
+  .px-box {
+    width: 100%;
+    background: var(--px-panel);
+    border: 3px solid var(--px-white);
+    box-shadow:
+      0 0 0 3px var(--px-blue),
+      6px 6px 0px #05070f;
+    padding: 18px 15px;
+  }
+
+  .px-btn {
+    background: var(--px-rainbow);
+    color: var(--px-dark);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    border: 2px solid var(--px-white);
+    box-shadow: 4px 4px 0px #05070f;
+    padding: 11px 16px;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+
+  .px-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px #05070f;
+  }
+
+  /* PULL FLOWER */
+  .pull-area {
+    width: 100%;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+  }
+
+  #pixel-flower-canvas {
+    width: 204px;
+    height: 204px;
+    image-rendering: pixelated;
+  }
+
+  .px-pull-tab {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 2px dashed var(--px-pink);
+    background: rgba(255, 119, 200, 0.14);
+    color: var(--px-white);
+    font-size: 1.25rem;
+    cursor: grab;
+  }
+
+  /* SWIPE SNAKE */
+  .px-hud {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+  }
+
+  .px-bar-wrap {
+    width: 100%;
+    height: 12px;
+    border: 2px solid var(--px-white);
+    background: #070a15;
+    margin-bottom: 12px;
+  }
+
+  .px-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--px-rainbow);
+    transition: width 0.2s steps(5, end);
+  }
+
+  #snake-canvas {
+    width: 100%;
+    max-width: 288px;
+    aspect-ratio: 1 / 1;
+    border: 3px solid var(--px-blue);
+    box-shadow: inset 0 0 0 2px #070a15;
+    background: #080d1d;
+    display: block;
+    margin: 0 auto;
+    image-rendering: pixelated;
+  }
+
+  /* PIXEL FLIP CARDS */
+  .px-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .flip-card {
+    width: 100%;
+    height: 156px;
+    perspective: 900px;
+    cursor: pointer;
+  }
+
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.45s steps(6, end);
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.flipped .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 3px solid var(--px-white);
+    box-shadow: 4px 4px 0px #05070f;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flip-front {
+    background: linear-gradient(135deg, #2b1647 0%, #11264f 100%);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.9rem;
+  }
+
+  .flip-front span {
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+    color: var(--px-blue);
+    margin-top: 8px;
+  }
+
+  .flip-back {
+    background: #0d1630;
+    transform: rotateY(180deg);
+    font-size: 1.25rem;
+    line-height: 1.32;
+  }
+
+  /* MAIN MESSAGE */
+  .px-letter {
+    font-size: 1.34rem;
+    line-height: 1.45;
+    text-align: left;
+    white-space: pre-line;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==========================================
+     PART 1: FAKE WORD DOCUMENT VIEWER
+     ========================================== -->
+<div id="decoy-doc">
+  <div class="word-header">
+    <div class="word-title">
+      <span class="word-badge">W</span>
+      <span>Project_Review_Draft_v2.docx</span>
+    </div>
+    <span style="font-size: 0.78rem; opacity: 0.85;">Read-Only</span>
+  </div>
+  <div class="word-toolbar">
+    <span>File</span>
+    <span>Edit</span>
+    <span>View</span>
+    <span>Review</span>
+  </div>
+  <div class="word-canvas">
+    <div class="word-paper">
+      <h3>1. General Overview &amp; Notes</h3>
+      <p>Please review the preliminary summary below before we finalize the upcoming schedule and notes. Ensure all items listed in this draft align with your current preferences.</p>
+      <p><strong>1.1 Status Check:</strong> All initial preparations are currently on track. However, <span class="doc-highlight">one specific section requires your direct confirmation</span> before proceeding to the next phase.</p>
+      <p><strong>1.2 Remarks:</strong> Kindly verify the attached notes on Page 2. Tap the verification button below to unlock the restricted section of this file.</p>
+
+      <div class="doc-action-box">
+        <div style="font-size: 0.85rem; color: #475569;">Protected Section • Verification Required</div>
+        <button class="doc-btn" onclick="startSurpriseFromDoc()">Unlock &amp; Review Page 2</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     PART 2: PIXELATED SURPRISE EXPERIENCE
+     ========================================== -->
+<div id="surprise-app">
+  <div class="pixel-top-strip"></div>
+  <canvas id="fx-canvas"></canvas>
+
+  <audio id="bg-music" loop autoplay preload="auto">
+    <source src="./music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- SCREEN 1: PULL PIXEL FLOWER -> POP + CONFETTI + "next na baby" -->
+  <section id="screen-1" class="screen active anim-wobble-zoom">
+    <h2 class="px-title">PULL THE FLOWER</h2>
+    <p class="px-sub">Pull down &amp; release to make it pop!</p>
+
+    <div class="px-box pull-area">
+      <canvas id="pixel-flower-canvas" width="64" height="64"></canvas>
+      <div id="pull-tab" class="px-pull-tab">↓ PULL DOWN &amp; RELEASE ↓</div>
+      <button id="btn-next-na-baby" class="px-btn hidden" onclick="goScreen('screen-2')">next na baby</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: FULL-SCREEN SWIPE PIXEL SNAKE -> FINISH CONFETTI + "next ulit negra" -->
+  <section id="screen-2" class="screen">
+    <h2 class="px-title">SWIPE SNAKE</h2>
+    <p class="px-sub">Swipe anywhere on screen to eat 5 stars.</p>
+
+    <div class="px-box">
+      <div class="px-hud">
+        <span>STARS: <strong id="game-score">0</strong> / 5</span>
+        <span id="game-status">SWIPE ANYWHERE</span>
+      </div>
+      <div class="px-bar-wrap">
+        <div id="game-progress" class="px-bar-fill"></div>
+      </div>
+
+      <canvas id="snake-canvas" width="240" height="240"></canvas>
+
+      <button id="btn-next-ulit-negra" class="px-btn hidden" onclick="goScreen('screen-3')">next ulit negra</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: THREE PIXEL FLIP NOTES -->
+  <section id="screen-3" class="screen">
+    <h2 class="px-title">THREE NOTES</h2>
+    <p class="px-sub">Tap each pixel card to flip.</p>
+
+    <div class="px-cards">
+      <div class="flip-card" onclick="flipNote(this, 0)">
+        <div class="flip-inner">
+          <div class="flip-front">
+            01
+            <span>TAP TO FLIP</span>
+          </div>
+          <div class="flip-back">
+            Your hubby really likes how you express yourself in every possible way, tomboy kaba, babae ko, or bff, tropa and you being you 😏
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card" onclick="flipNote(this, 1)">
+        <div class="flip-inner">
+          <div class="flip-front">
+            02
+            <span>TAP TO FLIP</span>
+          </div>
+          <div class="flip-back">
+            Don't worry about life, go with the flow, and do things the way you do. Always remember that everything isn't always for you to handle so take a rest and give yourself a break, kung gusto mo gala tayo whenever you feel down😋😘
+          </div>
+        </div>
+      </div>
+
+      <div class="flip-card" onclick="flipNote(this, 2)">
+        <div class="flip-inner">
+          <div class="flip-front">
+            03
+            <span>TAP TO FLIP</span>
+          </div>
+          <div class="flip-back">
+            Galingan mo palagi, wag palaging tamad! And of course take things in a good way. Im always beside you negra!!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button id="btn-to-letter" class="px-btn hidden" onclick="goScreen('screen-4')">MAIN MESSAGE →</button>
+  </section>
+
+  <!-- SCREEN 4: MAIN MESSAGE -->
+  <section id="screen-4" class="screen">
+    <h2 class="px-title">FOR YOU</h2>
+
+    <div class="px-box">
+      <div class="px-letter" id="main-message-text">
+<!-- ========================================== -->
+<!-- PASTE YOUR MAIN MESSAGE BELOW THIS LINE    -->
+<!-- ========================================== -->
+YOUR MAIN MESSAGE GOES HERE.
+
+No rush and no pressure—just wanted to share this with you.
+<!-- ========================================== -->
+      </div>
+
+      <button class="px-btn" onclick="burstBlueHearts()">SEND 💙</button>
+      <div id="letter-note" style="margin-top: 10px; font-size: 1.3rem; color: var(--px-blue);"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* --- AUTOPLAY MUSIC + CHIME/SQUEAK SOUND + CRUNCH SFX --- */
+  const bgMusic = document.getElementById('bg-music');
+  let audioCtx = null;
+  let chimeBuffer = null;
+  let holdSfxTimer = null;
+
+  function ensureAudioCtx() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  async function loadChimeMp3() {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const res = await fetch('./chime.mp3');
+      if (!res.ok) return;
+      const arrBuf = await res.arrayBuffer();
+      chimeBuffer = await ctx.decodeAudioData(arrBuf);
+    } catch (_) {}
+  }
+
+  function tryAutoPlayBgMusic() {
+    if (!bgMusic) return;
+    bgMusic.volume = 0.9;
+    const p = bgMusic.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        const unlockOnFirstTouch = () => {
+          ensureAudioCtx();
+          loadChimeMp3();
+          bgMusic.play().catch(() => {});
+          document.removeEventListener('pointerdown', unlockOnFirstTouch);
+          document.removeEventListener('touchstart', unlockOnFirstTouch);
+        };
+        document.addEventListener('pointerdown', unlockOnFirstTouch, { once: true });
+        document.addEventListener('touchstart', unlockOnFirstTouch, { once: true });
+      });
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    tryAutoPlayBgMusic();
+    loadChimeMp3();
+  });
+
+  function playTouchChime(pitchScale = 1) {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      if (chimeBuffer) {
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        src.buffer = chimeBuffer;
+        src.playbackRate.value = Math.max(0.65, Math.min(1.5, pitchScale));
+        gain.gain.value = 0.25;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        return;
+      }
+
+      // Fallback squeak/boing if chime.mp3 isn't present yet
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const f = (520 + Math.random() * 240) * pitchScale;
+      osc.frequency.setValueAtTime(f * 0.75, now);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.8, now + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.8, now + 0.14);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } catch (_) {}
+  }
+
+  function playCrunchSound() {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const length = Math.floor(ctx.sampleRate * 0.11);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < length; i++) {
+        const env = Math.pow(1 - i / length, 1.8);
+        const grain = Math.sin(i * 0.9) * 0.4 + (Math.random() * 2 - 1) * 0.8;
+        data[i] = grain * env;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1650, now);
+      filter.Q.setValueAtTime(1.4, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    } catch (_) {}
+  }
+
+  function startHoldChime() {
+    playTouchChime(1);
+    if (holdSfxTimer) clearInterval(holdSfxTimer);
+    holdSfxTimer = setInterval(() => playTouchChime(0.92 + Math.random() * 0.25), 185);
+  }
+
+  function stopHoldChime() {
+    if (holdSfxTimer) {
+      clearInterval(holdSfxTimer);
+      holdSfxTimer = null;
+    }
+  }
+
+  /* --- PIXEL BOTANICAL FLOWER RENDERER (INSPIRED BY UPLOADED IMAGE) --- */
+  const pfCanvas = document.getElementById('pixel-flower-canvas');
+  const pfCtx = pfCanvas.getContext('2d');
+  let bloomLevel = 0.45;
+
+  function drawPixelFlower(scale = 0.45) {
+    pfCtx.clearRect(0, 0, 64, 64);
+    const px = (x, y, w, h, color) => {
+      pfCtx.fillStyle = color;
+      pfCtx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+    };
+
+    px(30, 34, 3, 25, '#8b5e3c');
+    px(16, 26, 2, 16, '#8b5e3c');
+    px(45, 24, 2, 18, '#8b5e3c');
+
+    const berries = [
+      [13, 24], [19, 22], [12, 30], [20, 29],
+      [48, 22], [42, 20], [49, 28], [41, 27]
+    ];
+    berries.forEach(([bx, by]) => {
+      px(bx - 1, by - 1, 4, 4, '#6b4423');
+      px(bx, by, 2, 2, '#f5b041');
+    });
+
+    const drawLeaf = (lx, ly, dir) => {
+      px(lx - 1, ly - 1, 9, 6, '#3b5229');
+      px(lx, ly, 7, 4, '#8cc63f');
+      px(lx + 1, ly, 4, 2, '#b4e365');
+      px(lx + (dir > 0 ? 1 : 2), ly + 2, 3, 1, '#557a34');
+    };
+    drawLeaf(11, 36, -1);
+    drawLeaf(46, 34, 1);
+    drawLeaf(21, 46, -1);
+    drawLeaf(36, 45, 1);
+
+    const cx = 32;
+    const cy = 24;
+    const spread = Math.round(7 * scale);
+    const pSize = Math.max(5, Math.round(10 * scale));
+
+    const petalOffsets = [
+      [0, -spread - 3],
+      [spread + 4, -2],
+      [spread + 1, spread + 4],
+      [-spread - 1, spread + 4],
+      [-spread - 4, -2]
+    ];
+
+    petalOffsets.forEach(([ox, oy]) => {
+      const x = cx + ox - pSize / 2;
+      const y = cy + oy - pSize / 2;
+      px(x - 1, y - 1, pSize + 2, pSize + 2, '#8c7355');
+      px(x, y, pSize, pSize, '#fff9db');
+      px(x + 1, y + 1, Math.max(2, pSize - 3), Math.max(2, pSize - 3), '#fffdf0');
+    });
+
+    px(cx - 5, cy - 5, 10, 10, '#8c7355');
+    px(cx - 4, cy - 4, 8, 8, '#e6b85c');
+    for (let dy = -3; dy <= 3; dy += 2) {
+      for (let dx = -3; dx <= 3; dx += 2) {
+        px(cx + dx, cy + dy, 1, 1, (Math.abs(dx) + Math.abs(dy) === 0) ? '#fff6c7' : '#9c6f24');
+      }
+    }
+  }
+
+  drawPixelFlower(bloomLevel);
+
+  /* --- PIXEL STARS + HEAVY CONFETTI + GRAVITY BLUE HEARTS --- */
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let pxStars = [];
+  let pxHearts = [];
+  let confettiList = [];
+  let surpriseOn = false;
+  let lastTrailMs = 0;
+
+  function resizeFx() {
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function initPixelStars() {
+    const cols = ['#ff77c8', '#64c5ff', '#ffffff', '#ffe08a'];
+    pxStars = Array.from({ length: 44 }, () => ({
+      x: Math.floor(Math.random() * fxCanvas.width),
+      y: Math.floor(Math.random() * fxCanvas.height),
+      s: Math.floor(Math.random() * 3) + 2,
+      phase: Math.random() * Math.PI * 2,
+      spd: Math.random() * 0.04 + 0.015,
+      color: cols[Math.floor(Math.random() * cols.length)]
+    }));
+  }
+
+  function drawPixelStarSprite(st, bright) {
+    const u = st.s;
+    const x = Math.round(st.x);
+    const y = Math.round(st.y);
+
+    fxCtx.save();
+    fxCtx.fillStyle = st.color;
+    fxCtx.globalAlpha = Math.max(0.08, bright * 0.22);
+    fxCtx.fillRect(x - u * 2, y - u * 2, u * 5, u * 5);
+
+    fxCtx.globalAlpha = Math.max(0.35, Math.min(1, bright));
+    fxCtx.fillRect(x, y - u * 2, u, u * 5);
+    fxCtx.fillRect(x - u * 2, y, u * 5, u);
+    fxCtx.fillStyle = '#ffffff';
+    fxCtx.fillRect(x, y, u, u);
+    fxCtx.restore();
+  }
+
+  function spawnLotsOfConfetti(originX = null, originY = null, count = 140) {
+    const x0 = originX !== null ? originX : fxCanvas.width * 0.5;
+    const y0 = originY !== null ? originY : fxCanvas.height * 0.35;
+    const palette = ['#ff77c8', '#64c5ff', '#ffe08a', '#b8f2e6', '#ffffff', '#c084fc'];
+
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 8.5 + 2.5;
+      confettiList.push({
+        x: x0 + (Math.random() - 0.5) * 30,
+        y: y0 + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.5,
+        g: 0.22 + Math.random() * 0.08,
+        w: Math.floor(Math.random() * 6 + 5),
+        h: Math.floor(Math.random() * 5 + 4),
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.28,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        alpha: 1
+      });
+    }
+    if (confettiList.length > 360) {
+      confettiList.splice(0, confettiList.length - 360);
+    }
+  }
+
+  function spawnGravityBlueHeart(x, y, vx = null, vy = null) {
+    pxHearts.push({
+      x,
+      y,
+      vx: vx !== null ? vx : (Math.random() - 0.5) * 3.5,
+      vy: vy !== null ? vy : -(Math.random() * 3.2 + 2.2),
+      g: 0.24,
+      bounce: 0.5,
+      size: Math.floor(Math.random() * 5 + 16),
+      alpha: 1
+    });
+    if (pxHearts.length > 70) pxHearts.shift();
+  }
+
+  function fxLoop() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+    if (surpriseOn) {
+      pxStars.forEach(st => {
+        st.phase += st.spd;
+        drawPixelStarSprite(st, 0.55 + 0.45 * Math.sin(st.phase));
+      });
+    }
+
+    for (let i = confettiList.length - 1; i >= 0; i--) {
+      const c = confettiList[i];
+      c.vy += c.g;
+      c.x += c.vx;
+      c.y += c.vy;
+      c.vx *= 0.985;
+      c.rot += c.vRot;
+
+      if (c.y > fxCanvas.height + 24) {
+        confettiList.splice(i, 1);
+        continue;
+      }
+
+      fxCtx.save();
+      fxCtx.translate(Math.round(c.x), Math.round(c.y));
+      fxCtx.rotate(c.rot);
+      fxCtx.fillStyle = c.color;
+      fxCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      fxCtx.restore();
+    }
+
+    for (let i = pxHearts.length - 1; i >= 0; i--) {
+      const h = pxHearts[i];
+      h.vy += h.g;
+      h.x += h.vx;
+      h.y += h.vy;
+      h.vx *= 0.985;
+
+      const bottom = fxCanvas.height - 16;
+      if (h.y > bottom) {
+        h.y = bottom;
+        h.vy = -Math.abs(h.vy) * h.bounce;
+        h.vx *= 0.75;
+      }
+
+      h.alpha -= 0.015;
+      if (h.alpha <= 0) {
+        pxHearts.splice(i, 1);
+        continue;
+      }
+
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, h.alpha);
+      fxCtx.font = `${h.size}px "VT323", monospace`;
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      fxCtx.fillText('💙', Math.round(h.x), Math.round(h.y));
+      fxCtx.restore();
+    }
+
+    requestAnimationFrame(fxLoop);
+  }
+  fxLoop();
+
+  /* --- FULL-SCREEN TOUCH / SWIPE / HOLD --- */
+  let swipeAnchorX = null;
+  let swipeAnchorY = null;
+  let lastSteerAt = 0;
+
+  function onDown(e) {
+    const pt = e.touches ? e.touches[0] : e;
+    if (!pt) return;
+    swipeAnchorX = pt.clientX;
+    swipeAnchorY = pt.clientY;
+
+    if (!surpriseOn) return;
+    ensureAudioCtx();
+    startHoldChime();
+    for (let i = 0; i < 4; i++) {
+      spawnGravityBlueHeart(pt.clientX, pt.clientY, (Math.random() - 0.5) * 4.5, -(Math.random() * 4 + 2));
+    }
+  }
+
+  function onMove(e) {
+    const pt = e.touches ? e.touches[0] : e;
+    if (!pt) return;
+
+    if (activeScreen === 'screen-2' && swipeAnchorX !== null && swipeAnchorY !== null) {
+      const dx = pt.clientX - swipeAnchorX;
+      const dy = pt.clientY - swipeAnchorY;
+      const dist = Math.hypot(dx, dy);
+      const nowMs = performance.now();
+
+      if (dist >= 16 && nowMs - lastSteerAt > 45) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          steerSnake(dx > 0 ? 1 : -1, 0);
+        } else {
+          steerSnake(0, dy > 0 ? 1 : -1);
+        }
+        swipeAnchorX = pt.clientX;
+        swipeAnchorY = pt.clientY;
+        lastSteerAt = nowMs;
+      }
+    }
+
+    if (!surpriseOn) return;
+    const dragging = (e.touches && e.touches.length > 0) || (e.buttons && e.buttons > 0) || (e.pointerType === 'touch' && e.pressure > 0);
+    if (!dragging) return;
+
+    const now = performance.now();
+    if (now - lastTrailMs > 65) {
+      lastTrailMs = now;
+      spawnGravityBlueHeart(pt.clientX, pt.clientY, (Math.random() - 0.5) * 1.5, -1.2);
+      playTouchChime(0.95);
+    }
+  }
+
+  function onUp() {
+    swipeAnchorX = null;
+    swipeAnchorY = null;
+    stopHoldChime();
+  }
+
+  document.addEventListener('pointerdown', onDown, { passive: true });
+  document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerup', onUp, { passive: true });
+  document.addEventListener('pointercancel', onUp, { passive: true });
+  document.addEventListener('touchstart', onDown, { passive: true });
+  document.addEventListener('touchmove', onMove, { passive: true });
+  document.addEventListener('touchend', onUp, { passive: true });
+  document.addEventListener('touchcancel', onUp, { passive: true });
+
+  /* --- START FROM FAKE WORD DOC --- */
+  function startSurpriseFromDoc() {
+    ensureAudioCtx();
+    loadChimeMp3();
+    tryAutoPlayBgMusic();
+    document.getElementById('decoy-doc').classList.add('vanish');
+    document.body.classList.add('surprise-mode');
+
+    setTimeout(() => {
+      document.getElementById('decoy-doc').style.display = 'none';
+      const app = document.getElementById('surprise-app');
+      app.classList.add('active');
+      surpriseOn = true;
+      initPixelStars();
+      tryAutoPlayBgMusic();
+      triggerFunnyTransition('screen-1', 'anim-spin-nothing');
+    }, 420);
+  }
+
+  /* --- FUNNY SCREEN TRANSITIONS --- */
+  const funnyAnims = [
+    'anim-spin-nothing',
+    'anim-wobble-zoom',
+    'anim-flip-drop',
+    'anim-elastic-stretch'
+  ];
+  let animCounter = 0;
+
+  function triggerFunnyTransition(targetId, forcedAnim = null) {
+    const target = document.getElementById(targetId);
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active', ...funnyAnims);
+    });
+
+    const chosen = forcedAnim || funnyAnims[animCounter % funnyAnims.length];
+    animCounter++;
+
+    target.classList.add('active', chosen);
+    playTouchChime(1.15);
+  }
+
+  let activeScreen = 'screen-1';
+  let snakeLoop = null;
+
+  function goScreen(id) {
+    activeScreen = id;
+    triggerFunnyTransition(id, id === 'screen-4' ? 'anim-spin-nothing' : null);
+
+    if (id === 'screen-2') {
+      startPixelSnake();
+    } else if (snakeLoop) {
+      clearInterval(snakeLoop);
+      snakeLoop = null;
+    }
+  }
+
+  /* --- PULL FLOWER -> POP + LOTS OF CONFETTI + "next na baby" BUTTON --- */
+  const pullTab = document.getElementById('pull-tab');
+  const btnNextNaBaby = document.getElementById('btn-next-na-baby');
+  let pStartY = null;
+  let pDist = 0;
+  let pPopped = false;
+
+  function pBegin(e) {
+    const pt = e.touches ? e.touches[0] : e;
+    pStartY = pt.clientY;
+    playTouchChime(0.95);
+  }
+
+  function pMove(e) {
+    if (pStartY === null || pPopped) return;
+    const pt = e.touches ? e.touches[0] : e;
+    pDist = Math.max(0, Math.min(90, pt.clientY - pStartY));
+    pullTab.style.transform = `translateY(${Math.round(pDist)}px)`;
+    bloomLevel = 0.45 + (pDist / 90) * 0.85;
+    drawPixelFlower(bloomLevel);
+  }
+
+  function pEnd() {
+    if (pStartY === null) return;
+    if (pDist >= 30 && !pPopped) {
+      pPopped = true;
+      drawPixelFlower(1.4);
+      pfCanvas.classList.add('flower-pop-anim');
+      pullTab.classList.add('hidden');
+      btnNextNaBaby.classList.remove('hidden');
+
+      const rect = pfCanvas.getBoundingClientRect();
+      spawnLotsOfConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 165);
+      playTouchChime(1.3);
+    } else if (!pPopped) {
+      drawPixelFlower(0.45);
+    }
+    pullTab.style.transform = 'translateY(0px)';
+    pStartY = null;
+    pDist = 0;
+  }
+
+  pullTab.addEventListener('pointerdown', pBegin);
+  document.addEventListener('pointermove', pMove);
+  document.addEventListener('pointerup', pEnd);
+  pullTab.addEventListener('touchstart', pBegin, { passive: true });
+  document.addEventListener('touchmove', pMove, { passive: true });
+  document.addEventListener('touchend', pEnd);
+
+  /* --- PIXEL SNAKE GAME + CRUNCH + FINISH CONFETTI + "next ulit negra" --- */
+  const snakeCanvas = document.getElementById('snake-canvas');
+  const snCtx = snakeCanvas.getContext('2d');
+  const btnNextUlitNegra = document.getElementById('btn-next-ulit-negra');
+  const gridN = 15;
+  const tile = snakeCanvas.width / gridN;
+  let bodySegs = [{ x: 7, y: 7 }];
+  let curDir = { x: 1, y: 0 };
+  let turnQueue = [];
+  let foodPt = { x: 11, y: 7 };
+  let pts = 0;
+  const winPts = 5;
+
+  function steerSnake(dx, dy) {
+    const lastPlanned = turnQueue.length > 0 ? turnQueue[turnQueue.length - 1] : curDir;
+    if (dx === lastPlanned.x && dy === lastPlanned.y) return;
+    if (dx !== 0 && lastPlanned.x === -dx) return;
+    if (dy !== 0 && lastPlanned.y === -dy) return;
+    if (turnQueue.length < 2) {
+      turnQueue.push({ x: dx, y: dy });
+    }
+  }
+
+  function pickFood() {
+    let p;
+    do {
+      p = { x: Math.floor(Math.random() * gridN), y: Math.floor(Math.random() * gridN) };
+    } while (bodySegs.some(s => s.x === p.x && s.y === p.y));
+    return p;
+  }
+
+  function startPixelSnake() {
+    bodySegs = [{ x: 7, y: 7 }];
+    curDir = { x: 1, y: 0 };
+    turnQueue = [];
+    foodPt = pickFood();
+    pts = 0;
+    btnNextUlitNegra.classList.add('hidden');
+    document.getElementById('game-score').textContent = pts;
+    document.getElementById('game-progress').style.width = '0%';
+    document.getElementById('game-status').textContent = 'SWIPE ANYWHERE';
+
+    if (snakeLoop) clearInterval(snakeLoop);
+    snakeLoop = setInterval(stepPixelSnake, 150);
+    renderPixelSnake();
+  }
+
+  function stepPixelSnake() {
+    if (turnQueue.length > 0) {
+      curDir = turnQueue.shift();
+    }
+
+    const head = {
+      x: (bodySegs[0].x + curDir.x + gridN) % gridN,
+      y: (bodySegs[0].y + curDir.y + gridN) % gridN
+    };
+
+    if (bodySegs.some((s, idx) => idx > 0 && s.x === head.x && s.y === head.y)) {
+      bodySegs = [head];
+    } else {
+      bodySegs.unshift(head);
+      if (head.x === foodPt.x && head.y === foodPt.y) {
+        pts++;
+        playCrunchSound();
+        document.getElementById('game-score').textContent = pts;
+        document.getElementById('game-progress').style.width = Math.min(100, (pts / winPts) * 100) + '%';
+        foodPt = pickFood();
+
+        if (pts >= winPts) {
+          clearInterval(snakeLoop);
+          snakeLoop = null;
+          document.getElementById('game-status').textContent = 'CLEARED!';
+          const rect = snakeCanvas.getBoundingClientRect();
+          spawnLotsOfConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 170);
+          btnNextUlitNegra.classList.remove('hidden');
+          return;
+        }
+      } else {
+        bodySegs.pop();
+      }
+    }
+    renderPixelSnake();
+  }
+
+  function renderPixelSnake() {
+    snCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+    const fx = foodPt.x * tile;
+    const fy = foodPt.y * tile;
+    snCtx.fillStyle = '#ffe08a';
+    snCtx.fillRect(fx + 5, fy + 2, tile - 10, tile - 4);
+    snCtx.fillRect(fx + 2, fy + 5, tile - 4, tile - 10);
+    snCtx.fillStyle = '#ffffff';
+    snCtx.fillRect(fx + 6, fy + 6, tile - 12, tile - 12);
+
+    bodySegs.forEach((seg, i) => {
+      snCtx.fillStyle = i === 0 ? '#ffffff' : (i % 2 === 0 ? '#ff77c8' : '#64c5ff');
+      snCtx.fillRect(seg.x * tile + 2, seg.y * tile + 2, tile - 4, tile - 4);
+    });
+  }
+
+  /* --- FLIP NOTES --- */
+  const flippedCards = new Set();
+  function flipNote(el, idx) {
+    el.classList.toggle('flipped');
+    flippedCards.add(idx);
+    if (flippedCards.size === 3) {
+      document.getElementById('btn-to-letter').classList.remove('hidden');
+    }
+  }
+
+  /* --- MAIN MESSAGE HEARTS --- */
+  function burstBlueHearts() {
+    document.getElementById('letter-note').textContent = '💙';
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.45;
+    for (let i = 0; i < 16; i++) {
+      setTimeout(() => {
+        spawnGravityBlueHeart(cx + (Math.random() * 90 - 45), cy + (Math.random() * 50 - 25), (Math.random() - 0.5) * 6, -(Math.random() * 5 + 2));
+        playTouchChime(1.05);
+      }, i * 55);
+    }
+  }
+</script>
+</body>
+</html>
