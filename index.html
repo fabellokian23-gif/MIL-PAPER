@@ -96,11 +96,17 @@
   .word-badge { background: white; color: var(--doc-bar); font-weight: 800; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
   .word-toolbar { background: #e5e7eb; padding: 8px 16px; font-size: 0.78rem; color: #4b5563; border-bottom: 1px solid #d1d5db; display: flex; gap: 16px; }
   .word-canvas { flex: 1; padding: 20px 14px; display: flex; justify-content: center; }
-  .word-paper { background: var(--doc-paper); width: 100%; max-width: 650px; padding: 36px 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; line-height: 1.65; }
-  .word-paper h3 { color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 16px; font-size: 1.15rem; }
-  .word-paper p { margin-bottom: 14px; font-size: 0.95rem; color: #374151; }
+  .word-paper { background: var(--doc-paper); width: 100%; max-width: 680px; padding: 34px 26px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; line-height: 1.62; }
+  .word-paper h3 { color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin: 18px 0 12px; font-size: 1.12rem; }
+  .word-paper h3:first-child { margin-top: 0; }
+  .word-paper p { margin-bottom: 12px; font-size: 0.94rem; color: #374151; }
+  .word-list { margin: 8px 0 14px 20px; font-size: 0.92rem; color: #374151; }
+  .word-list li { margin-bottom: 6px; }
+  .doc-note-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+  .doc-mini-card { background: #f9fafb; border: 1px solid #e5e7eb; border-left: 3px solid #2b579a; padding: 10px 12px; font-size: 0.86rem; color: #374151; }
+  .doc-mini-card strong { display: block; color: #111827; margin-bottom: 3px; }
   .doc-highlight { background: #fef08a; padding: 2px 4px; }
-  .doc-action-box { margin-top: 28px; padding: 18px; background: #f8fafc; border: 1px dashed #94a3b8; text-align: center; }
+  .doc-action-box { margin-top: 24px; padding: 18px; background: #f8fafc; border: 1px dashed #94a3b8; text-align: center; }
   .doc-btn { background: var(--doc-bar); color: white; border: none; padding: 10px 22px; font-size: 0.92rem; font-weight: 500; cursor: pointer; margin-top: 10px; }
 
   /* =========================================
@@ -160,7 +166,7 @@
 
   /* FUNNY SCREEN TRANSITIONS */
   .anim-spin-nothing {
-    animation: spinNothingIn 0.65s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+    animation: spinNothingIn 0.7s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
   }
   @keyframes spinNothingIn {
     0% {
@@ -180,7 +186,7 @@
   }
 
   .anim-wobble-zoom {
-    animation: wobbleZoomIn 0.6s ease forwards;
+    animation: wobbleZoomIn 0.65s ease forwards;
   }
   @keyframes wobbleZoomIn {
     0%   { opacity: 0; transform: scale(0.15) rotate(18deg); }
@@ -191,7 +197,7 @@
   }
 
   .anim-flip-drop {
-    animation: flipDropIn 0.62s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+    animation: flipDropIn 0.68s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
   }
   @keyframes flipDropIn {
     0%   { opacity: 0; transform: translateY(-120px) rotate(140deg) scale(0.4); }
@@ -200,7 +206,7 @@
   }
 
   .anim-elastic-stretch {
-    animation: elasticStretchIn 0.6s cubic-bezier(0.2, 1.45, 0.35, 1) forwards;
+    animation: elasticStretchIn 0.66s cubic-bezier(0.2, 1.45, 0.35, 1) forwards;
   }
   @keyframes elasticStretchIn {
     0%   { opacity: 0; transform: scaleX(0.08) scaleY(2.2) rotate(-45deg); }
@@ -210,7 +216,7 @@
   }
 
   .flower-pop-anim {
-    animation: flowerPopBounce 0.55s cubic-bezier(0.2, 1.5, 0.35, 1) forwards;
+    animation: flowerPopBounce 0.58s cubic-bezier(0.2, 1.5, 0.35, 1) forwards;
   }
   @keyframes flowerPopBounce {
     0%   { transform: scale(0.5) rotate(-15deg); }
@@ -328,7 +334,7 @@
     image-rendering: pixelated;
   }
 
-  /* PIXEL FLIP CARDS */
+  /* PIXEL FLIP CARDS - SLOWER HEAVY STONE SPIN */
   .px-cards {
     display: flex;
     flex-direction: column;
@@ -340,7 +346,7 @@
   .flip-card {
     width: 100%;
     height: 156px;
-    perspective: 900px;
+    perspective: 1100px;
     cursor: pointer;
   }
 
@@ -348,7 +354,7 @@
     position: relative;
     width: 100%;
     height: 100%;
-    transition: transform 0.45s steps(6, end);
+    transition: transform 1.15s cubic-bezier(0.32, 0.08, 0.24, 1.04);
     transform-style: preserve-3d;
   }
 
@@ -421,10 +427,37 @@
   </div>
   <div class="word-canvas">
     <div class="word-paper">
-      <h3>1. General Overview &amp; Notes</h3>
-      <p>Please review the preliminary summary below before we finalize the upcoming schedule and notes. Ensure all items listed in this draft align with your current preferences.</p>
-      <p><strong>1.1 Status Check:</strong> All initial preparations are currently on track. However, <span class="doc-highlight">one specific section requires your direct confirmation</span> before proceeding to the next phase.</p>
-      <p><strong>1.2 Remarks:</strong> Kindly verify the attached notes on Page 2. Tap the verification button below to unlock the restricted section of this file.</p>
+      <h3>1. General Overview &amp; Shoot Notes</h3>
+      <p>Please review the preliminary shoot summary below before we finalize the upcoming schedule and prop checklist. Weekday sessions run after class (from 3:45 PM onward across Wed–Fri), with full days on Saturday and Sunday prioritizing Patricia while she is available, keeping one main location per day to avoid long commutes.</p>
+      <p><strong>1.1 Priority &amp; Status Check:</strong> All initial preparations are currently on track, and scenes without Patricia continue from Monday onward. However, <span class="doc-highlight">one specific section requires your direct confirmation</span> before proceeding to the next phase.</p>
+
+      <div class="doc-note-grid">
+        <div class="doc-mini-card">
+          <strong>Wed, Dec 2 (Basement)</strong>
+          Scenes 16–21 at Nina's house basement (Patricia, Brenda, Juana); props include surgical tools, sewing kit, fake blood, flashlight, rope, duct tape, and lab gown.
+        </div>
+        <div class="doc-mini-card">
+          <strong>Thu, Dec 3 (Pat's Room)</strong>
+          Scenes 10–12 (tuyo unpacking, texts/calls from Antonia &amp; Lishea, Primo's passing, Selena &amp; Brenda); props include coins, crumpled bill, flyers, bag, and clothes.
+        </div>
+        <div class="doc-mini-card">
+          <strong>Fri, Dec 4 (Boarding / Commute)</strong>
+          Scenes 9–11, 14–15 (Brenda, Gelay livestream, Mikay, Elise, Selena, Nana); props include "GIRLS ONLY" sign, mug &amp; kape, tuyo container, and heavy sack.
+        </div>
+        <div class="doc-mini-card">
+          <strong>Sat, Dec 5 (Manila &amp; Exterior)</strong>
+          Scenes 7, 8, 14 (bus ride with Laurelaina &amp; conductor, rent search in Manila, dorm gate); props include rent signs, notebook, walking stick, money, and towel.
+        </div>
+      </div>
+
+      <h3>2. Sunday Provincial Block &amp; Monday Onward</h3>
+      <ul class="word-list">
+        <li><strong>Sun, Dec 6 (Provincial / Family / Cemetery):</strong> Scenes 1–6 and 13 with Patricia, Lishea, Primo, Antonia, Nathanie, Wyneria, and extras—covering rice sack work, alkansya savings, peso bills, fried tuyo dinner, and burial scenes.</li>
+        <li><strong>Mon, Dec 7 Onward (Post-Pat &amp; Finale):</strong> Scenes 19, 22–25 featuring Brenda, Juana, Ceannea, SPO1 Robby, RN. Lans Gaunda, Dr. Nicanor Reyes, and extras across the GAD speech, police/frontliner scene, and psychiatric hospital sequence.</li>
+        <li><strong>Core Kit Reminders:</strong> Track iPhones, tripods, powerbanks, phone cords, lights, and extra clothes across each day's production lineup before rolling.</li>
+      </ul>
+
+      <p><strong>2.1 Remarks:</strong> Kindly verify the attached notes on Page 2. Tap the verification button below to unlock the restricted section of this file.</p>
 
       <div class="doc-action-box">
         <div style="font-size: 0.85rem; color: #475569;">Protected Section • Verification Required</div>
@@ -520,7 +553,7 @@
       </div>
     </div>
 
-    <button id="btn-to-letter" class="px-btn hidden" onclick="goScreen('screen-4')">MAIN MESSAGE →</button>
+    <button id="btn-to-letter" class="px-btn hidden" onclick="goScreen('screen-4')">Ano na Ano na handa kanaba →</button>
   </section>
 
   <!-- SCREEN 4: MAIN MESSAGE -->
@@ -532,20 +565,26 @@
 <!-- ========================================== -->
 <!-- PASTE YOUR MAIN MESSAGE BELOW THIS LINE    -->
 <!-- ========================================== -->
-YOUR MAIN MESSAGE GOES HERE.
+Hiiiiiiiiiiiiiiii my Cutiee Negra, Tomboy, Asawa, Girlfriend, ay di pa pala, Bff, homeybunch, sweetie, lovelove, myy girll and my baby!! Happy Happy Birthday to youuuu🥰☺️😊😊😊🥰🥰😙😙 congratulations on turning 18! Im very happy for you! Next ako namannn. Anyways, its you day today, tomorrow, and later, we'll make it everyday. Araw araw its yours to have so enjoy every part of it, appreciate it, and love it. Haizt a lot of times have passed na 18 years old na ikaw, you've went through a lot, a very lot. And i know you still wish some things are still within your reach, still existing, and still in front of you. But remember, things come and go, of course i wont I'll be with you, so please dont go and leave me behind😘, anyways HAIXTT mas matanda ka pa saakinnn!!! Mama mama ka talagang negra ka HAHAH Hampi Birthday baby, I loveyou! 
 
-No rush and no pressure—just wanted to share this with you.
+i pray for you always love, i may not now everything about you right now. But i wanna be by your side, until we grow old, together. But i dont want to singit my love for you right now. But! Just know that I'll be always be here even how far you are from be. I'll always support you! 
+
+Happy Birthday again baby Alliah ko, i apologize baby if  i cant give you a useful gift and actually worried that it might be too plain for you, but i really want to use this to express how i really like you. I hope you also like this pakeme keme na surprise kala mo naman nakaka gulatt, but yeah i wanted my ideas to come together pero nahirapan me sa ibang parts, i did this because some long message is what lovers do already, kaya for something new, i wanted to do this as a bit of an extra and something new para saatin. 
+
+i really really wanna see you and tell you Happy Birthday Personally, in your debut i wanna dance you, basta andami kong gustooo, i really want you to enjoy your birthdayy because grabee pinag daanan mooo!! tapos you don't have to try so hard because of someone treating you bad. Don't worry love, i will do my best to keep myself from getting close to something like that. That's all Alliah Evangelista Mangondato, alimango ko! More to come : > 💙💙💙🫂 wanna mwaaaaaaa youuuuuuuuu HAPPY BIRTHDAY!!!!!!!!!!!!!!!!!!
+
+No rush and no pressure i just wanted to share this with you.
 <!-- ========================================== -->
       </div>
 
-      <button class="px-btn" onclick="burstBlueHearts()">SEND 💙</button>
+      <button class="px-btn" onclick="burstBlueHearts()">I Wuv You!!💙</button>
       <div id="letter-note" style="margin-top: 10px; font-size: 1.3rem; color: var(--px-blue);"></div>
     </div>
   </section>
 </div>
 
 <script>
-  /* --- AUTOPLAY MUSIC + CHIME/SQUEAK SOUND + CRUNCH SFX --- */
+  /* --- AUTOPLAY MUSIC + CHIME/SQUEAK + CRUNCH + POP + STONE GRIND --- */
   const bgMusic = document.getElementById('bg-music');
   let audioCtx = null;
   let chimeBuffer = null;
@@ -630,6 +669,83 @@ No rush and no pressure—just wanted to share this with you.
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.16);
+    } catch (_) {}
+  }
+
+  function playPopSound(pitchBoost = 1) {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      const startFreq = 190 * pitchBoost;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(startFreq * 2.8, now + 0.075);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch (_) {}
+  }
+
+  function playStoneGrindSound() {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const duration = 0.78;
+      const length = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        const envelope = Math.sin(Math.min(1, t * 5) * Math.PI * 0.5) * Math.pow(1 - t, 0.75);
+        const grit = (Math.random() * 2 - 1);
+        const rumble = Math.sin(i * 0.065) * 0.45;
+        data[i] = (grit * 0.8 + rumble) * envelope;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(340, now);
+      filter.frequency.linearRampToValueAtTime(170, now + duration);
+      filter.Q.setValueAtTime(3.2, now);
+
+      const subOsc = ctx.createOscillator();
+      subOsc.type = 'triangle';
+      subOsc.frequency.setValueAtTime(78, now);
+      subOsc.frequency.linearRampToValueAtTime(52, now + duration);
+
+      const subGain = ctx.createGain();
+      subGain.gain.setValueAtTime(0.12, now);
+      subGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.002, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      subOsc.connect(subGain);
+      subGain.connect(ctx.destination);
+
+      noise.start(now);
+      subOsc.start(now);
+      subOsc.stop(now + duration);
     } catch (_) {}
   }
 
@@ -999,7 +1115,7 @@ No rush and no pressure—just wanted to share this with you.
     }, 420);
   }
 
-  /* --- FUNNY SCREEN TRANSITIONS --- */
+  /* --- FUNNY SCREEN TRANSITIONS + POP SOUND --- */
   const funnyAnims = [
     'anim-spin-nothing',
     'anim-wobble-zoom',
@@ -1018,7 +1134,7 @@ No rush and no pressure—just wanted to share this with you.
     animCounter++;
 
     target.classList.add('active', chosen);
-    playTouchChime(1.15);
+    playPopSound(1.1);
   }
 
   let activeScreen = 'screen-1';
@@ -1040,7 +1156,7 @@ No rush and no pressure—just wanted to share this with you.
     }
   }
 
-  /* --- PULL FLOWER -> POP + LOTS OF CONFETTI + "next na baby" BUTTON --- */
+  /* --- PULL FLOWER -> POP + POP SOUND + LOTS OF CONFETTI + "next na baby" --- */
   const pullTab = document.getElementById('pull-tab');
   const btnNextNaBaby = document.getElementById('btn-next-na-baby');
   let pStartY = null;
@@ -1075,7 +1191,7 @@ No rush and no pressure—just wanted to share this with you.
 
       const rect = pfCanvas.getBoundingClientRect();
       spawnLotsOfConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 165);
-      playTouchChime(1.3);
+      playPopSound(1.25);
     } else if (!pPopped) {
       drawPixelFlower(0.45);
     }
@@ -1166,6 +1282,7 @@ No rush and no pressure—just wanted to share this with you.
           document.getElementById('game-status').textContent = 'CLEARED!';
           const rect = snakeCanvas.getBoundingClientRect();
           spawnLotsOfConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 170);
+          playPopSound(1.3);
           btnNextUlitNegra.classList.remove('hidden');
           return;
         }
@@ -1193,10 +1310,11 @@ No rush and no pressure—just wanted to share this with you.
     });
   }
 
-  /* --- FLIP NOTES --- */
+  /* --- SLOWER CARD SPIN + HEAVY STONE GRINDING SOUND --- */
   const flippedCards = new Set();
   function flipNote(el, idx) {
     el.classList.toggle('flipped');
+    playStoneGrindSound();
     flippedCards.add(idx);
     if (flippedCards.size === 3) {
       document.getElementById('btn-to-letter').classList.remove('hidden');
@@ -1206,13 +1324,14 @@ No rush and no pressure—just wanted to share this with you.
   /* --- MAIN MESSAGE HEARTS --- */
   function burstBlueHearts() {
     document.getElementById('letter-note').textContent = '💙';
+    playPopSound(1.2);
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.45;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 1000; i++) {
       setTimeout(() => {
         spawnGravityBlueHeart(cx + (Math.random() * 90 - 45), cy + (Math.random() * 50 - 25), (Math.random() - 0.5) * 6, -(Math.random() * 5 + 2));
         playTouchChime(1.05);
-      }, i * 55);
+      }, i * 5);
     }
   }
 </script>
